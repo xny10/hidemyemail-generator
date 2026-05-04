@@ -9,27 +9,44 @@ from rich.prompt import IntPrompt
 from rich.console import Console
 from rich.table import Table
 
-from icloud import HideMyEmail
+from icloud import HideMyEmail, load_cookie_file
 
 
 MAX_CONCURRENT_TASKS = 10
 
 
 class RichHideMyEmail(HideMyEmail):
-    _cookie_file = "cookie.txt"
+    _cookie_files = ("cookie.json", "cookie.txt")
 
     def __init__(self):
         super().__init__()
         self.console = Console()
         self.table = Table()
 
-        if os.path.exists(self._cookie_file):
-            # load in a cookie string from file
-            with open(self._cookie_file, "r") as f:
-                self.cookies = [line for line in f if not line.startswith("//")][0]
-        else:
+        cookie_path = next(
+            (path for path in self._cookie_files if os.path.exists(path)),
+            None,
+        )
+
+        if cookie_path is None:
             self.console.log(
-                '[bold yellow][WARN][/] No "cookie.txt" file found! Generation might not work due to unauthorized access.'
+                '[bold yellow][WARN][/] No "cookie.json" or "cookie.txt" file found! '
+                "Generation might not work due to unauthorized access."
+            )
+            return
+
+        try:
+            self.cookies = load_cookie_file(cookie_path)
+        except (OSError, ValueError) as exc:
+            self.console.log(
+                f'[bold red][ERR][/] Failed to load cookies from "{cookie_path}": {exc}'
+            )
+            return
+
+        if not self.cookies:
+            self.console.log(
+                f'[bold yellow][WARN][/] "{cookie_path}" did not contain any cookies. '
+                "Generation might not work due to unauthorized access."
             )
 
     async def _generate_one(self) -> Union[str, None]:

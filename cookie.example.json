@@ -1,0 +1,58 @@
+[
+  {
+    "domain": ".icloud.com",
+    "name": "X-APPLE-WEBAUTH-USER",
+    "path": "/",
+    "secure": true,
+    "value": "xxxxxx"
+  },
+  {
+    "domain": ".icloud.com",
+    "name": "X-APPLE-WEBAUTH-TOKEN",
+    "path": "/",
+    "secure": true,
+    "value": "xxxxxx"
+  },
+  {
+    "domain": ".icloud.com",
+    "name": "X-APPLE-WEBAUTH-VALIDATE",
+    "path": "/",
+    "secure": true,
+    "value": "xxxxxx"
+  },
+  {
+    "domain": ".icloud.com",
+    "name": "X-APPLE-WEBAUTH-LOGIN",
+    "path": "/",
+    "secure": true,
+    "value": "xxxxxx"
+  },
+  {
+    "domain": ".icloud.com",
+    "name": "X-APPLE-WEBAUTH-HSA-TRUST",
+    "path": "/",
+    "secure": true,
+    "value": "xxxxxx"
+  },
+  {
+    "domain": ".icloud.com",
+    "name": "X-APPLE-DS-WEB-SESSION-TOKEN",
+    "path": "/",
+    "secure": true,
+    "value": "xxxxxx"
+  },
+  {
+    "domain": ".icloud.com",
+    "name": "X-APPLE-UNIQUE-CLIENT-ID",
+    "path": "/",
+    "secure": true,
+    "value": "xxxxxx"
+  },
+  {
+    "domain": ".icloud.com",
+    "name": "X-APPLE-WEB-ID",
+    "path": "/",
+    "secure": true,
+    "value": "xxxxxx"
+  }
+]
