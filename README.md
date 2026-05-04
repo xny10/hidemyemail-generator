@@ -109,13 +109,18 @@ iCloud occasionally responds with a non-JSON body (empty, an HTML login page, or
 
 ### Overriding `dsid` / `clientId`
 
-The script automatically extracts the `dsid` from the `X-APPLE-WEBAUTH-USER` cookie when possible. If iCloud still complains, you can override the values explicitly:
+The script automatically extracts both values from your cookies when possible:
+
+- `dsid` is read from the `d=` field of the `X-APPLE-WEBAUTH-USER` cookie value.
+- `clientId` is read from the top-level `X-APPLE-WEB-ID` cookie if present, otherwise from the suffix of the session keybag cookie `X_APPLE_WEB_KB-<WEB_ID>`.
+
+If iCloud still complains, you can override either value explicitly:
 
 ```bash
 ICLOUD_DSID=123456789 ICLOUD_CLIENT_ID=XXXX python3 main.py
 ```
 
-Both can be found in the URL of any authenticated iCloud API call in your browser's Network tab.
+Both can also be read from the URL of any authenticated iCloud API call in your browser's Network tab.
 
 # License
 

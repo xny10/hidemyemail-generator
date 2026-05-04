@@ -9,7 +9,7 @@ from rich.prompt import IntPrompt
 from rich.console import Console
 from rich.table import Table
 
-from icloud import HideMyEmail, extract_dsid, load_cookie_file
+from icloud import HideMyEmail, extract_client_id, extract_dsid, load_cookie_file
 
 
 MAX_CONCURRENT_TASKS = 10
@@ -58,6 +58,16 @@ class RichHideMyEmail(HideMyEmail):
                 self.params["dsid"] = extracted
                 self.console.log(
                     f"[dim]Using dsid={extracted} extracted from X-APPLE-WEBAUTH-USER cookie.[/]"
+                )
+
+        # Auto-fill the clientId from X-APPLE-WEB-ID or the X_APPLE_WEB_KB-*
+        # cookie name if the user did not already provide one via env var.
+        if not self.params.get("clientId"):
+            extracted = extract_client_id(self.cookies)
+            if extracted:
+                self.params["clientId"] = extracted
+                self.console.log(
+                    f"[dim]Using clientId={extracted} extracted from cookies.[/]"
                 )
 
     async def _generate_one(self) -> Union[str, None]:

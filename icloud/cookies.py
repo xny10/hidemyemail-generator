@@ -122,6 +122,32 @@ def extract_dsid(cookie_header: str) -> Optional[str]:
     return None
 
 
+def extract_client_id(cookie_header: str) -> Optional[str]:
+    """Best-effort extraction of the iCloud web ``clientId`` from a cookie header.
+
+    iCloud sets a session keybag cookie whose name embeds the X-Apple-Web-ID:
+    ``X_APPLE_WEB_KB-<WEB_ID>=...``. The same Web-ID is what the iCloud HME
+    endpoints expect as the ``clientId`` query parameter. Some accounts also
+    expose it as a top-level ``X-APPLE-WEB-ID`` cookie — we try that first
+    and fall back to the keybag cookie name otherwise.
+    """
+    if not cookie_header:
+        return None
+
+    keybag_candidate: Optional[str] = None
+    for name, value in _split_header(cookie_header):
+        upper = name.upper()
+        if upper == "X-APPLE-WEB-ID":
+            stripped = value.strip().strip('"')
+            if stripped:
+                return stripped
+        elif upper.startswith("X_APPLE_WEB_KB-"):
+            suffix = name[len("X_APPLE_WEB_KB-") :].strip()
+            if suffix and keybag_candidate is None:
+                keybag_candidate = suffix
+    return keybag_candidate
+
+
 def load_cookie_file(path: str) -> str:
     """Loads cookies from ``path`` and returns a ready-to-use ``Cookie`` header.
 
