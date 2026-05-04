@@ -1,5 +1,6 @@
 import json
-from typing import Iterable, List, Mapping, Tuple
+import urllib.parse
+from typing import Iterable, List, Mapping, Optional, Tuple
 
 
 def _pairs_to_header(pairs: Iterable[Tuple[str, str]]) -> str:
@@ -80,6 +81,45 @@ def parse_cookie_string(raw: str) -> str:
         name, value = chunk.split("=", 1)
         pairs.append((name.strip(), value.strip()))
     return _pairs_to_header(pairs)
+
+
+def _split_header(header: str) -> List[Tuple[str, str]]:
+    """Splits a ``name=value; name2=value2`` cookie header back into pairs."""
+    pairs: List[Tuple[str, str]] = []
+    for chunk in header.split(";"):
+        chunk = chunk.strip()
+        if not chunk or "=" not in chunk:
+            continue
+        name, value = chunk.split("=", 1)
+        pairs.append((name.strip(), value.strip()))
+    return pairs
+
+
+def extract_dsid(cookie_header: str) -> Optional[str]:
+    """Best-effort extraction of the iCloud DSID from a cookie header.
+
+    iCloud's ``X-APPLE-WEBAUTH-USER`` cookie value typically encodes a
+    colon-separated record such as ``v=2:s=...:o=...:d=DSID:e=...`` (often
+    URL-encoded and wrapped in double quotes). We try to recover the ``d=``
+    field. Returns ``None`` if the cookie is missing or doesn't contain a DSID.
+    """
+    if not cookie_header:
+        return None
+    for name, value in _split_header(cookie_header):
+        if name.upper() != "X-APPLE-WEBAUTH-USER":
+            continue
+        decoded = value.strip().strip('"')
+        try:
+            decoded = urllib.parse.unquote(decoded)
+        except (TypeError, ValueError):
+            pass
+        for segment in decoded.split(":"):
+            segment = segment.strip()
+            if segment.startswith("d=") and len(segment) > 2:
+                dsid = segment[2:].strip()
+                if dsid:
+                    return dsid
+    return None
 
 
 def load_cookie_file(path: str) -> str:
