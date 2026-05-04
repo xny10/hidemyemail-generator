@@ -93,6 +93,30 @@ If you prefer the original format:
 
 5. Paste the exported cookies into a file named `cookie.txt` (see [`cookie.example.txt`](./cookie.example.txt)).
 
+## Troubleshooting
+
+### `Attempt to decode JSON with unexpected mimetype:` / empty response
+
+iCloud occasionally responds with a non-JSON body (empty, an HTML login page, or a redirect). Starting in this fork, the generator now prints the actual HTTP status code, content-type and a body excerpt so you can see _why_ iCloud rejected the request — usually one of:
+
+- **Cookies are expired** — re-export `cookie.json` from a freshly logged-in iCloud session.
+- **No iCloud+ subscription** on the Apple ID. HideMyEmail requires iCloud+.
+- **Wrong API shard.** The script defaults to `p68-maildomainws.icloud.com`. Some accounts live on a different shard (e.g. `p65-`, `p72-`). Open https://www.icloud.com/icloudplus/ in your browser, open DevTools → Network, trigger a HME action, and copy the host from the request URL. Then run the script with that host:
+
+  ```bash
+  ICLOUD_HME_HOST=p65-maildomainws.icloud.com python3 main.py
+  ```
+
+### Overriding `dsid` / `clientId`
+
+The script automatically extracts the `dsid` from the `X-APPLE-WEBAUTH-USER` cookie when possible. If iCloud still complains, you can override the values explicitly:
+
+```bash
+ICLOUD_DSID=123456789 ICLOUD_CLIENT_ID=XXXX python3 main.py
+```
+
+Both can be found in the URL of any authenticated iCloud API call in your browser's Network tab.
+
 # License
 
 Licensed under the MIT License - see the [LICENSE file](./LICENSE) for more details.
