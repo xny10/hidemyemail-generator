@@ -46,23 +46,52 @@ python3 main.py
 python main.py
 ```
 
-## Getting iCloud cookie string
+## Getting iCloud cookies
 
-> There is more than one way how you can get the required cookie string but this one is _imo_ the simplest...
+The generator looks for cookies in two files (in order): `cookie.json` first, then `cookie.txt`. Use whichever format is more convenient — both work.
 
-1. Download [EditThisCookie](https://chrome.google.com/webstore/detail/editthiscookie/fngmhnnpilhplaeedifhccceomclgfbg) Chrome extension
+### Option A: JSON cookies (recommended)
 
-2. Go to [EditThisCookie settings page](chrome-extension://fngmhnnpilhplaeedifhccceomclgfbg/options_pages/user_preferences.html) and set the preferred export format to `Semicolon separated name=value pairs`
+Most modern cookie-export extensions (e.g. [EditThisCookie](https://chrome.google.com/webstore/detail/editthiscookie/fngmhnnpilhplaeedifhccceomclgfbg) or [Cookie-Editor](https://cookie-editor.com/)) can export the active cookies for a tab as a JSON array. This is the easiest format to work with and the one most extensions default to.
 
-<p align="center"><img src="docs/cookie-settings.png" width=70%></p>
+1. Install a cookie-export extension such as **EditThisCookie** or **Cookie-Editor**.
+2. Navigate to [iCloud settings](https://www.icloud.com/settings/) and log in.
+3. Open the extension and choose **Export → JSON** (Cookie-Editor) or set the export format to JSON in EditThisCookie's settings, then export.
+4. Save the exported JSON into a file named `cookie.json` next to `main.py`.
 
-3. Navigate to [iCloud settings](https://www.icloud.com/settings/) in your browser and log in
+The file should look something like [`cookie.example.json`](./cookie.example.json):
 
-4. Click on the EditThisCookie extension and export cookies
+```json
+[
+  { "name": "X-APPLE-WEBAUTH-USER", "value": "xxxxxx", "domain": ".icloud.com" },
+  { "name": "X-APPLE-WEBAUTH-TOKEN", "value": "xxxxxx", "domain": ".icloud.com" }
+]
+```
 
-<p align="center"><img src="docs/export-cookies.png" width=70%></p>
+A simple `{"name": "value"}` object map is also accepted:
 
-5. Paste the exported cookies into a file named `cookie.txt`
+```json
+{
+  "X-APPLE-WEBAUTH-USER": "xxxxxx",
+  "X-APPLE-WEBAUTH-TOKEN": "xxxxxx"
+}
+```
+
+### Option B: Plain-text cookie string
+
+If you prefer the original format:
+
+1. Download [EditThisCookie](https://chrome.google.com/webstore/detail/editthiscookie/fngmhnnpilhplaeedifhccceomclgfbg).
+2. Go to [EditThisCookie settings](chrome-extension://fngmhnnpilhplaeedifhccceomclgfbg/options_pages/user_preferences.html) and set the preferred export format to `Semicolon separated name=value pairs`.
+
+   <p align="center"><img src="docs/cookie-settings.png" width=70%></p>
+
+3. Navigate to [iCloud settings](https://www.icloud.com/settings/) and log in.
+4. Click the EditThisCookie extension and export cookies.
+
+   <p align="center"><img src="docs/export-cookies.png" width=70%></p>
+
+5. Paste the exported cookies into a file named `cookie.txt` (see [`cookie.example.txt`](./cookie.example.txt)).
 
 # License
 
